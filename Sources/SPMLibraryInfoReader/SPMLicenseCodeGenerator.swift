@@ -26,9 +26,9 @@ public enum SPMLicenseCodeGenerator {
       generatedCode += """
 
         LibraryInfo(
-          identity: "\(library.identity)",
-          name: "\(library.name)",
-          repositoryURL: \(library.repositoryURL != nil ? "\"\(library.repositoryURL!)\"" : "nil"),
+          identity: "\(library.identity.escapedForMultilineStringLiteral)",
+          name: "\(library.name.escapedForMultilineStringLiteral)",
+          repositoryURL: \(library.repositoryURL.map { "\"\($0.escapedForMultilineStringLiteral)\"" } ?? "nil"),
           licenseBody: \"\"\"
       \(sentence ?? "")
           \"\"\"

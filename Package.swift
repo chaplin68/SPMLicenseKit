@@ -34,7 +34,7 @@ let package = Package(
       // ライセンス情報生成ツール
       .executableTarget(
           name: "spm-license-generator",
-          dependencies: ["SPMLicenseModels", "SPMLibraryInfoReader"],
+          dependencies: ["SPMLibraryInfoReader"],
           path: "Tools/spm-license-generator"),
         
         // テスト

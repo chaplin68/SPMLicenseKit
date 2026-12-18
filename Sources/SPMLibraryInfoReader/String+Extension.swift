@@ -15,9 +15,13 @@ public extension String {
   }
 
   /// Swift の複数行文字列リテラル（`"""`）の中にそのまま書ける形にする。
-  /// `\` を先に逃がさないと、文中の `\n` や `\(` がエスケープや埋め込みとして解釈されて文面が変わる
+  ///
+  /// - `\` を先に逃がさないと、文中の `\n` や `\(` がエスケープや埋め込みとして解釈されて文面が変わる
+  /// - `\r` は `\r` と書いて残す。CRLF（`\r\n`）は Swift では1文字なので、そのままだと `indent(by:)` の `\n` で行が分かれず、
+  ///   2行目以降が字下げされずにコンパイルできない。書いたまま残しても、リテラルの中で `\n` に揃えられて原本と変わる
   var escapedForMultilineStringLiteral: String {
     replacingOccurrences(of: "\\", with: "\\\\")
       .replacingOccurrences(of: "\"", with: "\\\"")
+      .replacingOccurrences(of: "\r", with: "\\r")
   }
 }

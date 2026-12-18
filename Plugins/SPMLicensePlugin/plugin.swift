@@ -8,39 +8,31 @@
 import PackagePlugin
 import Foundation
 
-struct SourcePackagesNotFoundError: Error & CustomStringConvertible {
-    let description: String = "SourcePackages not found"
+struct WorkspaceStateNotFoundError: Error & CustomStringConvertible {
+    let description: String = "workspace-state.json not found (looked for SourcePackages/workspace-state.json and .build/workspace-state.json)"
 }
 
 @main
 struct SPMLicensePlugin: BuildToolPlugin {
-  enum SPMLicensePluginError: Swift.Error, CustomStringConvertible {
-    case sourcePackagesNotFound
-
-    var description: String {
-      switch self {
-      case .sourcePackagesNotFound: return "SourcePackages directory not found"
-      }
-    }
-  }
-
   /// 依存の状態を記録した `workspace-state.json` を、プラグインの作業ディレクトリから親へたどって探す。
   ///
   /// Xcode は `<DerivedData>/SourcePackages/` に、SwiftPM のコマンドライン（`swift build` / `swift test`）は `.build/` 直下に置く。
   /// どちらも隣に `checkouts/` を持つ。同じ階層では `SourcePackages` を先に見るので、Xcode でのビルドは従来と同じ場所を使う
+  ///
+  /// - Note: パスは `path(percentEncoded: false)` で取り出す。既定の `path()` は空白や日本語を `%20` などに変え、実在の確認と読み込みに失敗する
   func workspaceState(_ pluginWorkDirectory: URL) throws -> URL {
     var directory = pluginWorkDirectory.absoluteURL
 
     while directory.pathComponents.count > 1 {
       let xcodeState = directory.appending(path: "SourcePackages").appending(path: "workspace-state.json")
-      if FileManager.default.fileExists(atPath: xcodeState.path()) { return xcodeState }
+      if FileManager.default.fileExists(atPath: xcodeState.path(percentEncoded: false)) { return xcodeState }
 
       let commandLineState = directory.appending(path: "workspace-state.json")
-      if FileManager.default.fileExists(atPath: commandLineState.path()) { return commandLineState }
+      if FileManager.default.fileExists(atPath: commandLineState.path(percentEncoded: false)) { return commandLineState }
 
       directory.deleteLastPathComponent()
     }
-    throw SourcePackagesNotFoundError()
+    throw WorkspaceStateNotFoundError()
   }
 
   func createBuildCommands(context: PluginContext, target: Target) throws -> [Command] {
@@ -53,31 +45,12 @@ struct SPMLicensePlugin: BuildToolPlugin {
         displayName: "Generating SPM License Info",
         executable: try context.tool(named: "spm-license-generator").path,
         arguments: [
-            workspaceStatePath.absoluteURL.path(),
+            workspaceStatePath.absoluteURL.path(percentEncoded: false),
             outputFilePath.string
         ],
         environment: [:],
         outputFiles: [outputFilePath]
       )
     ]
-  }
-
-  private func findSourcePackages(in directory: Path) throws -> Path {
-    var currentDir = directory
-
-    for _ in 0..<10 {
-      let sourcePackagesPath = currentDir.appending("SourcePackages")
-
-      if FileManager.default.fileExists(atPath: sourcePackagesPath.string) {
-          return sourcePackagesPath
-      }
-
-      if currentDir.string == "/" { break }
-
-      // 親ディレクトリに移動
-      currentDir = currentDir.removingLastComponent()
-    }
-
-    throw SPMLicensePluginError.sourcePackagesNotFound
   }
 }

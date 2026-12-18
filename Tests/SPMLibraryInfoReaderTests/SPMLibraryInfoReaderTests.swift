@@ -23,12 +23,18 @@ import Testing
   @Test func escapesTripleQuotes() {
     #expect(#"""""#.escapedForMultilineStringLiteral == #"\"\"\""#)
   }
+
+  /// CRLF は Swift では1文字なので、`\r` を書き出して `\n` だけで行が分かれるようにする
+  @Test func crlfSplitsIntoIndentedLines() {
+    #expect("A\r\n\r\nB\r\n".escapedForMultilineStringLiteral.indent(by: 1) == "    A\\r\n    \\r\n    B\\r\n")
+  }
 }
 
 @Suite struct ReaderTests {
-  /// `workspace-state.json` の隣の `checkouts/<リポジトリ名>/` から LICENSE を読み、中身を変えずに返す
+  /// `workspace-state.json` の隣の `checkouts/<リポジトリ名>/` から LICENSE を読み、中身を変えずに返す。
+  /// パスに空白や日本語があっても読める（DerivedData やプロジェクトの置き場所しだいで起きる）
   @Test func readsLicenseFileAsIs() throws {
-    let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString) 空白 と 日本語")
     defer { try? FileManager.default.removeItem(at: root) }
 
     let checkout = root.appending(path: "checkouts/swift-example")
@@ -45,7 +51,7 @@ import Testing
     let statePath = root.appending(path: "workspace-state.json")
     try state.write(to: statePath, atomically: true, encoding: .utf8)
 
-    let libraries = try SPMLibraryInfoReader.parseWorkspaceState(at: statePath.path())
+    let libraries = try SPMLibraryInfoReader.parseWorkspaceState(at: statePath.path(percentEncoded: false))
 
     #expect(libraries.count == 1)
     #expect(libraries.first?.name == "SwiftExample")
