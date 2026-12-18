@@ -37,7 +37,8 @@ do {
     """
 
     for library in libraries {
-      let sentence = library.licenseBody?.replacingOccurrences(of: "\"", with: "\\\"").indent(by: 1)
+      // 字下げは閉じの `"""` と揃える（1段）。テンプレート側で字下げすると1行目だけ2段になり、文面の先頭に空白が残る
+      let sentence = library.licenseBody?.escapedForMultilineStringLiteral.indent(by: 1)
 
       generatedCode += """
 
@@ -46,7 +47,7 @@ do {
           name: "\(library.name)",
           repositoryURL: \(library.repositoryURL != nil ? "\"\(library.repositoryURL!)\"" : "nil"),
           licenseBody: \"\"\"
-          \(sentence ?? "")
+      \(sentence ?? "")
           \"\"\"
         ),
       """
