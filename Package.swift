@@ -39,7 +39,7 @@ let package = Package(
         
         // テスト
         .testTarget(
-            name: "SPMLicenseInfoTests",
-            dependencies: ["SPMLicenseInfo"]),
+            name: "SPMLibraryInfoReaderTests",
+            dependencies: ["SPMLibraryInfoReader"]),
     ]
 )

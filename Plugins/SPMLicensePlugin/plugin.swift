@@ -24,32 +24,27 @@ struct SPMLicensePlugin: BuildToolPlugin {
     }
   }
 
-  func existsSourcePackages(in url: URL) throws -> Bool {
-      guard url.isFileURL,
-            url.pathComponents.count > 1,
-            let isDirectory = try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory else {
-        throw SourcePackagesNotFoundError()
-      }
-      let existsSourcePackagesInDirectory = FileManager.default
-          .fileExists(atPath: url.appending(path: "SourcePackages").path())
-      return isDirectory && existsSourcePackagesInDirectory
-  }
+  /// 依存の状態を記録した `workspace-state.json` を、プラグインの作業ディレクトリから親へたどって探す。
+  ///
+  /// Xcode は `<DerivedData>/SourcePackages/` に、SwiftPM のコマンドライン（`swift build` / `swift test`）は `.build/` 直下に置く。
+  /// どちらも隣に `checkouts/` を持つ。同じ階層では `SourcePackages` を先に見るので、Xcode でのビルドは従来と同じ場所を使う
+  func workspaceState(_ pluginWorkDirectory: URL) throws -> URL {
+    var directory = pluginWorkDirectory.absoluteURL
 
-  func sourcePackages(_ pluginWorkDirectory: URL) throws -> URL {
-      var tmpURL = pluginWorkDirectory.absoluteURL
+    while directory.pathComponents.count > 1 {
+      let xcodeState = directory.appending(path: "SourcePackages").appending(path: "workspace-state.json")
+      if FileManager.default.fileExists(atPath: xcodeState.path()) { return xcodeState }
 
-      while try !existsSourcePackages(in: tmpURL) {
-        tmpURL.deleteLastPathComponent()
-      }
-      tmpURL.append(path: "SourcePackages")
-      return tmpURL
+      let commandLineState = directory.appending(path: "workspace-state.json")
+      if FileManager.default.fileExists(atPath: commandLineState.path()) { return commandLineState }
+
+      directory.deleteLastPathComponent()
+    }
+    throw SourcePackagesNotFoundError()
   }
 
   func createBuildCommands(context: PluginContext, target: Target) throws -> [Command] {
-    // SourcePackagesディレクトリを探す
-    let sourcePackagesPath = try sourcePackages(context.pluginWorkDirectoryURL)
-    // workspace-state.jsonのパス
-    let workspaceStatePath = sourcePackagesPath.appending(path: "workspace-state.json")
+    let workspaceStatePath = try workspaceState(context.pluginWorkDirectoryURL)
     // 出力ファイルのパス
     let outputFilePath = context.pluginWorkDirectory.appending("SPMLicenseInfo.swift")
     // ビルドコマンドを作成
