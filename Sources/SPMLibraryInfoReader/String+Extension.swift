@@ -5,8 +5,6 @@
 //  Created by Kota Endo on 2025/04/13.
 //
 
-import Foundation
-
 // 生成処理の内部でだけ使う。パッケージの外へは出さない
 extension String {
   /// 各行の先頭に字下げを足す。空行も残す（ライセンス文の段落の区切りを消さない）
