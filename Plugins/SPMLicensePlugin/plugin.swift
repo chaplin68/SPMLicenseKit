@@ -37,7 +37,7 @@ struct SPMLicensePlugin: BuildToolPlugin {
   }
 
   func createBuildCommands(context: PluginContext, target: Target) throws -> [Command] {
-    let workspaceStatePath = try workspaceState(context.pluginWorkDirectoryURL)
+    let workspaceStatePath = try workspaceState(context.pluginWorkDirectoryURL).path(percentEncoded: false)
     // 出力ファイルのパス
     let outputFilePath = context.pluginWorkDirectory.appending("SPMLicenseInfo.swift")
     // ビルドコマンドを作成
@@ -46,11 +46,11 @@ struct SPMLicensePlugin: BuildToolPlugin {
         displayName: "Generating SPM License Info",
         executable: try context.tool(named: "spm-license-generator").path,
         arguments: [
-            workspaceStatePath.absoluteURL.path(percentEncoded: false),
+            workspaceStatePath,
             outputFilePath.string
         ],
         environment: [:],
-        inputFiles: [Path(workspaceStatePath.path(percentEncoded: false))],
+        inputFiles: [Path(workspaceStatePath)],
         outputFiles: [outputFilePath]
       )
     ]

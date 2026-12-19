@@ -24,9 +24,9 @@ import Testing
     #expect(#"""""#.escapedForMultilineStringLiteral == #"\"\"\""#)
   }
 
-  /// 1行のリテラル用は改行も書き出す。CRLF は `\u{d}` と `\n` の両方になる
-  @Test func singleLineEscapesNewlines() {
-    #expect("a \"b\"\r\nc\nd".escapedForStringLiteral == #"a \"b\"\u{d}\nc\nd"#)
+  /// 1行のリテラル用は改行とタブも書き出す。CRLF は `\u{d}` と `\n` の両方になる
+  @Test func singleLineEscapesNewlinesAndTabs() {
+    #expect("a \"b\"\r\nc\nd\te".escapedForStringLiteral == #"a \"b\"\u{d}\nc\nd\te"#)
   }
 
   /// CRLF は Swift では1文字なので、`\r` を書き出して `\n` だけで行が分かれるようにする
@@ -102,11 +102,11 @@ import Testing
 
   @Test func metadataIsEscapedAndNilURLBecomesNil() {
     let code = SPMLicenseCodeGenerator.generate([
-      SPMLibraryInfo(identity: #"id"\x"#, name: "Na\"me\nX", repositoryURL: nil, licenseBody: "body")
+      SPMLibraryInfo(identity: #"id"\x"#, name: "Na\"me\nX\tY", repositoryURL: nil, licenseBody: "body")
     ])
 
     #expect(code.contains(#"identity: "id\"\\x","#))
-    #expect(code.contains(#"name: "Na\"me\nX","#))
+    #expect(code.contains(#"name: "Na\"me\nX\tY","#))
     #expect(code.contains("repositoryURL: nil,"))
   }
 

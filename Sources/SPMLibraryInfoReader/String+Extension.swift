@@ -40,8 +40,14 @@ extension String {
   }
 
   /// Swift の1行の文字列リテラル（`"..."`）の中にそのまま書ける形にする。
-  /// 複数行用の逃がし方に加えて、改行も `\n` と書き出す（1行のリテラルは改行を含められない）
+  /// 複数行用の逃がし方に加えて、改行とタブも書き出す（1行のリテラルは、複数行と違って生の改行もタブも含められない）
   var escapedForStringLiteral: String {
-    escapedForMultilineStringLiteral.replacingOccurrences(of: "\n", with: "\\n")
+    escapedForMultilineStringLiteral.unicodeScalars.reduce(into: "") { escaped, scalar in
+      switch scalar {
+      case "\n": escaped += "\\n"
+      case "\t": escaped += "\\t"
+      default: escaped.unicodeScalars.append(scalar)
+      }
+    }
   }
 }
