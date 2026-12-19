@@ -24,6 +24,11 @@ import Testing
     #expect(#"""""#.escapedForMultilineStringLiteral == #"\"\"\""#)
   }
 
+  /// 1行のリテラル用は改行も書き出す。CRLF は `\r` と `\n` の両方になる
+  @Test func singleLineEscapesNewlines() {
+    #expect("a \"b\"\r\nc\nd".escapedForStringLiteral == #"a \"b\"\r\nc\nd"#)
+  }
+
   /// CRLF は Swift では1文字なので、`\r` を書き出して `\n` だけで行が分かれるようにする
   @Test func crlfSplitsIntoIndentedLines() {
     #expect("A\r\n\r\nB\r\n".escapedForMultilineStringLiteral.indent(by: 1) == "    A\\r\n    \\r\n    B\\r\n")

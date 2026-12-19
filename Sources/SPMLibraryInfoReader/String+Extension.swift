@@ -5,6 +5,8 @@
 //  Created by Kota Endo on 2025/04/13.
 //
 
+import Foundation
+
 public extension String {
   /// 各行の先頭に字下げを足す。空行も残す（ライセンス文の段落の区切りを消さない）
   func indent(by level: Int) -> String {
@@ -23,5 +25,11 @@ public extension String {
     replacingOccurrences(of: "\\", with: "\\\\")
       .replacingOccurrences(of: "\"", with: "\\\"")
       .replacingOccurrences(of: "\r", with: "\\r")
+  }
+
+  /// Swift の1行の文字列リテラル（`"..."`）の中にそのまま書ける形にする。
+  /// 複数行用の逃がし方に加えて、改行も `\n` と書き出す（1行のリテラルは改行を含められない）
+  var escapedForStringLiteral: String {
+    escapedForMultilineStringLiteral.replacingOccurrences(of: "\n", with: "\\n")
   }
 }
