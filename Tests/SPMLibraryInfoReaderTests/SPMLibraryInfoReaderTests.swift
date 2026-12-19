@@ -83,6 +83,23 @@ import Testing
     #expect(code.contains(#"    a \\n \"b\""#))
   }
 
+  /// 末尾の改行は空行として残り、閉じの `"""` の直前に空の行が1つ入る
+  @Test func trailingNewlineIsKept() {
+    let code = SPMLicenseCodeGenerator.generate([library(body: "Last line\n")])
+
+    #expect(code.contains("    Last line\n\n    \"\"\""))
+  }
+
+  @Test func metadataIsEscapedAndNilURLBecomesNil() {
+    let code = SPMLicenseCodeGenerator.generate([
+      SPMLibraryInfo(identity: #"id"\x"#, name: "Na\"me\nX", repositoryURL: nil, licenseBody: "body")
+    ])
+
+    #expect(code.contains(#"identity: "id\"\\x","#))
+    #expect(code.contains(#"name: "Na\"me\nX","#))
+    #expect(code.contains("repositoryURL: nil,"))
+  }
+
   @Test func missingLicenseBecomesEmptyBody() {
     let code = SPMLicenseCodeGenerator.generate([library(body: nil)])
 

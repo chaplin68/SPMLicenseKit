@@ -9,7 +9,7 @@ import PackagePlugin
 import Foundation
 
 struct WorkspaceStateNotFoundError: Error & CustomStringConvertible {
-    let description: String = "workspace-state.json not found (looked for SourcePackages/workspace-state.json and .build/workspace-state.json)"
+    let description: String = "workspace-state.json not found (looked in each parent directory for SourcePackages/workspace-state.json and workspace-state.json)"
 }
 
 @main
@@ -17,6 +17,7 @@ struct SPMLicensePlugin: BuildToolPlugin {
   /// 依存の状態を記録した `workspace-state.json` を、プラグインの作業ディレクトリから親へたどって探す。
   ///
   /// Xcode は `<DerivedData>/SourcePackages/` に、SwiftPM のコマンドライン（`swift build` / `swift test`）は `.build/` 直下に置く。
+  /// コマンドライン側はフォルダ名で絞らない（`--scratch-path` で `.build` 以外の名前にできる）。
   /// どちらも隣に `checkouts/` を持つ。同じ階層では `SourcePackages` を先に見るので、Xcode でのビルドは従来と同じ場所を使う
   ///
   /// - Note: パスは `path(percentEncoded: false)` で取り出す。既定の `path()` は空白や日本語を `%20` などに変え、実在の確認と読み込みに失敗する

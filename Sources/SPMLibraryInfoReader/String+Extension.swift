@@ -7,8 +7,11 @@
 
 import Foundation
 
-public extension String {
+// 生成処理の内部でだけ使う。パッケージの外へは出さない
+extension String {
   /// 各行の先頭に字下げを足す。空行も残す（ライセンス文の段落の区切りを消さない）
+  ///
+  /// 行は `\n` だけで分ける。CRLF（`\r\n`）は Swift では1文字で分かれないので、先に `escapedForMultilineStringLiteral` で `\r` を書き出してから渡す
   func indent(by level: Int) -> String {
     let indentation = String(repeating: "    ", count: level)
     return split(separator: "\n", omittingEmptySubsequences: false)
