@@ -50,6 +50,7 @@ struct SPMLicensePlugin: BuildToolPlugin {
             outputFilePath.string
         ],
         environment: [:],
+        inputFiles: [Path(workspaceStatePath.path(percentEncoded: false))],
         outputFiles: [outputFilePath]
       )
     ]

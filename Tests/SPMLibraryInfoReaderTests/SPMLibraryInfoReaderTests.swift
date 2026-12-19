@@ -24,14 +24,24 @@ import Testing
     #expect(#"""""#.escapedForMultilineStringLiteral == #"\"\"\""#)
   }
 
-  /// 1行のリテラル用は改行も書き出す。CRLF は `\r` と `\n` の両方になる
+  /// 1行のリテラル用は改行も書き出す。CRLF は `\u{d}` と `\n` の両方になる
   @Test func singleLineEscapesNewlines() {
-    #expect("a \"b\"\r\nc\nd".escapedForStringLiteral == #"a \"b\"\r\nc\nd"#)
+    #expect("a \"b\"\r\nc\nd".escapedForStringLiteral == #"a \"b\"\u{d}\nc\nd"#)
   }
 
   /// CRLF は Swift では1文字なので、`\r` を書き出して `\n` だけで行が分かれるようにする
   @Test func crlfSplitsIntoIndentedLines() {
-    #expect("A\r\n\r\nB\r\n".escapedForMultilineStringLiteral.indent(by: 1) == "    A\\r\n    \\r\n    B\\r\n")
+    #expect("A\r\n\r\nB\r\n".escapedForMultilineStringLiteral.indent(by: 1) == #"""
+        A\u{d}
+        \u{d}
+        B\u{d}
+
+    """#)
+  }
+
+  /// ページ区切りの `\f` などの制御文字はソースに書けないので書き出す。改行とタブはそのまま残す
+  @Test func controlCharactersAreEscapedExceptNewlineAndTab() {
+    #expect("a\u{c}b\tc\u{0}d\u{7f}".escapedForMultilineStringLiteral == #"a\u{c}b"# + "\t" + #"c\u{0}d\u{7f}"#)
   }
 }
 

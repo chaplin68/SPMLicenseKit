@@ -21,13 +21,22 @@ extension String {
 
   /// Swift の複数行文字列リテラル（`"""`）の中にそのまま書ける形にする。
   ///
-  /// - `\` を先に逃がさないと、文中の `\n` や `\(` がエスケープや埋め込みとして解釈されて文面が変わる
-  /// - `\r` は `\r` と書いて残す。CRLF（`\r\n`）は Swift では1文字なので、そのままだと `indent(by:)` の `\n` で行が分かれず、
-  ///   2行目以降が字下げされずにコンパイルできない。書いたまま残しても、リテラルの中で `\n` に揃えられて原本と変わる
+  /// - `\` と `"` を逃がす。`\` を逃がさないと、文中の `\n` や `\(` がエスケープや埋め込みとして解釈されて文面が変わる
+  /// - 改行とタブ以外の制御文字は `\u{…}` と書き出す。Swift はソース中の制御文字をコンパイルエラーにする（GPL 系の LICENSE はページ区切りに `\f` を使う）。
+  ///   `\r` もこの規則で書き出すので、CRLF が `indent(by:)` の `\n` で行に分かれ、リテラルの中で `\n` に揃えられることもない
   var escapedForMultilineStringLiteral: String {
-    replacingOccurrences(of: "\\", with: "\\\\")
-      .replacingOccurrences(of: "\"", with: "\\\"")
-      .replacingOccurrences(of: "\r", with: "\\r")
+    var escaped = ""
+    for scalar in unicodeScalars {
+      switch scalar {
+      case "\\": escaped += "\\\\"
+      case "\"": escaped += "\\\""
+      case "\n", "\t": escaped.unicodeScalars.append(scalar)
+      case _ where scalar.properties.generalCategory == .control:
+        escaped += "\\u{\(String(scalar.value, radix: 16))}"
+      default: escaped.unicodeScalars.append(scalar)
+      }
+    }
+    return escaped
   }
 
   /// Swift の1行の文字列リテラル（`"..."`）の中にそのまま書ける形にする。
